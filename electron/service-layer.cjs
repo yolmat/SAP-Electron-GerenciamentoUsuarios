@@ -23,6 +23,15 @@ function createServiceLayer(config,transport){
  async function logout(){try{await request('Logout','POST');}finally{cookies.clear();}}
  async function listUsers(){let route='Users?$select=InternalKey,UserCode,UserName,Superuser,eMail,Locked&$orderby=InternalKey';const seen=new Set(),users=[];while(route){if(seen.has(route))throw new Error('Paginação repetida.');seen.add(route);const {data}=await request(route,'GET',undefined,{Prefer:'odata.maxpagesize=0'});if(!Array.isArray(data?.value))throw new Error('Lista SAP inválida.');users.push(...data.value);route=data['odata.nextLink']||data['@odata.nextLink']||null;}return users;}
  async function setLocked(key,locked){if(!Number.isSafeInteger(key)||key<1||!['tYES','tNO'].includes(locked))throw new Error('Alteração inválida.');await request('Users('+key+')','PATCH',{Locked:locked});}
- return{login,logout,listUsers,setLocked};
+ async function updateUser(key, patch) {
+  if (!Number.isSafeInteger(key) || key < 1 || !patch || typeof patch !== 'object' ||
+      !Object.keys(patch).length || Object.keys(patch).some(k => !['Locked','UserPassword'].includes(k)) ||
+      ('Locked' in patch && !['tYES','tNO'].includes(patch.Locked)) ||
+      ('UserPassword' in patch && (typeof patch.UserPassword !== 'string' || !patch.UserPassword.length || patch.UserPassword.length > 1000)))
+    throw new Error('Alteração de usuário inválida.');
+  if (patch.UserPassword) registerSecrets({ PASSWORD: patch.UserPassword });
+  await request('Users('+key+')','PATCH',patch);
+ }
+ return{login,logout,listUsers,setLocked,updateUser};
 }
 module.exports={createServiceLayer};
