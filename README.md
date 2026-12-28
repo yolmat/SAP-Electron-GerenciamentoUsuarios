@@ -1,231 +1,394 @@
-# Lopes Gerenciador de Usuários SAP
+<div align="center">
+  <img src="assets/logo-lopes.png" alt="Lopes" width="180">
 
-![Electron](https://img.shields.io/badge/Electron-45-47848F?logo=electron&logoColor=white)
-![Node.js](https://img.shields.io/badge/Node.js-JavaScript-339933?logo=nodedotjs&logoColor=white)
-![SAP Business One](https://img.shields.io/badge/SAP-Business%20One-0FAAFF?logo=sap&logoColor=white)
-![Windows](https://img.shields.io/badge/Windows-Desktop-0078D4?logo=windows&logoColor=white)
-![Version](https://img.shields.io/badge/vers%C3%A3o-1.1.0-EB194B)
+  <h1>SAP Electron — Gerenciamento de Usuários</h1>
+  <p>Consulta, bloqueio, desbloqueio e gerenciamento de senhas de usuários do SAP Business One por meio do Service Layer.</p>
 
-Aplicativo desktop para **consulta e gerenciamento de usuários do SAP Business One**, integrado ao **Service Layer**. Desenvolvido com Electron para Windows, permite consultar o cadastro de usuários, bloquear e desbloquear acessos, alterar a senha individualmente e gerar relatórios Excel com histórico local.
+  <img src="https://img.shields.io/badge/Versão-1.1.0-EB194B" alt="Versão 1.1.0">
+  <img src="https://img.shields.io/badge/Electron-45.5-47848F?logo=electron&logoColor=white" alt="Electron 45.5">
+  <img src="https://img.shields.io/badge/Node.js-JavaScript-339933?logo=nodedotjs&logoColor=white" alt="Node.js">
+  <img src="https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black" alt="JavaScript">
+  <img src="https://img.shields.io/badge/SAP-Business%20One-0FAAFF?logo=sap&logoColor=white" alt="SAP Business One">
+  <img src="https://img.shields.io/badge/Windows-x64-0078D4" alt="Windows x64">
+  <img src="https://img.shields.io/badge/Configuração-AES--256--GCM-555555" alt="Configuração cifrada">
+</div>
 
-> **Uso administrativo:** as ações modificam usuários reais no SAP. Utilize somente em ambientes autorizados, com contas de serviço e permissões gerenciadas pela equipe responsável.
+## Visão geral
+
+O **Lopes Gerenciador de Usuários SAP** é uma aplicação desktop voltada à administração de acessos no SAP Business One. A partir de uma listagem centralizada, a equipe responsável pode consultar usuários, modificar seu estado de bloqueio, redefinir senhas individualmente e gerar relatórios Excel para acompanhamento das operações.
+
+O aplicativo utiliza autenticação pessoal no SAP para liberar a interface. As consultas e alterações posteriores são executadas por uma conta de serviço configurada para a base de destino.
+
+| Área | Recurso |
+| --- | --- |
+| Gestão de acessos | Bloqueio e desbloqueio em lote ou individual |
+| Gestão de senhas | Redefinição individual de senha |
+| Consulta | Código, nome, e-mail, chave interna, superusuário e bloqueio |
+| Acompanhamento | Indicadores, pesquisa, seleção e retorno por usuário |
+| Relatórios | Exportação Excel e snapshots locais antes/depois de operações |
+
+> **Uso administrativo:** o aplicativo altera cadastros reais no SAP, inclusive superusuários. Restrinja seu uso à equipe autorizada e confirme sempre a base e os registros selecionados antes de executar alterações.
 
 ## Funcionalidades
 
-- **Autenticação SAP:** valida as credenciais informadas no login do aplicativo antes de disponibilizar o gerenciamento.
-- **Consulta completa de usuários:** lê a entidade `Users` pelo Service Layer, incluindo paginação OData.
-- **Indicadores de acesso:** mostra o total de usuários, os desbloqueados e os bloqueados.
-- **Pesquisa local:** localiza registros por código, nome ou chave interna.
-- **Seleção múltipla:** permite selecionar usuários visíveis na pesquisa e conservar seleções feitas em outros filtros.
-- **Bloqueio e desbloqueio em lote:** aplica apenas as alterações necessárias, com confirmação prévia e até 10 requisições concorrentes.
-- **Detalhes individuais:** abre o perfil ao clicar no código ou nome do usuário.
-- **Edição individual:** permite alterar o estado de bloqueio e/ou informar uma nova senha, sem precisar preencher a senha atual.
-- **Atualização e verificação de conexão:** consulta novamente o SAP e atualiza os dados exibidos.
-- **Exportação Excel:** gera um relatório `.xlsx` sob demanda.
-- **Histórico automático:** salva uma planilha local após consultas bem-sucedidas.
-- **Retorno por registro:** informa sucesso ou falha individual das ações.
+- Login com usuário e senha do SAP Business One.
+- Consulta completa da entidade `Users`, com tratamento da paginação OData.
+- Indicadores de usuários cadastrados, desbloqueados, bloqueados e selecionados.
+- Pesquisa local por código, nome ou chave interna, sem distinção de maiúsculas ou acentos.
+- Seleção múltipla, inclusive entre diferentes resultados de pesquisa.
+- Bloqueio e desbloqueio em lote, com até dez requisições simultâneas.
+- Painel individual de detalhes, com bloqueio editável e nova senha opcional.
+- Confirmação das alterações e reconsulta dos registros antes da gravação.
+- Atualização da lista e verificação de conexão com o Service Layer.
+- Resultado individual de processamento e tratamento de falhas parciais.
+- Exportação Excel e histórico automático de consultas.
+- Distribuições ZIP, Portable e NSIS com configuração AES-256-GCM.
 
-## Como funciona
+## Stack tecnológica
 
-1. O operador informa seu **usuário e senha SAP**.
-2. O aplicativo valida o login no Service Layer e encerra essa sessão de validação.
-3. As operações posteriores utilizam uma **sessão separada da conta de serviço** configurada no ambiente.
-4. A tela apresenta a lista de usuários, seus estados e os indicadores de acesso.
-5. O operador seleciona usuários para bloqueio/desbloqueio ou abre o perfil de um usuário para modificar bloqueio e/ou senha.
-6. Antes da gravação, o sistema solicita confirmação e verifica possíveis alterações concorrentes no SAP.
-7. Após o processamento, atualiza os dados e registra o histórico Excel.
-
-**Importante:** autenticar-se no aplicativo não significa que uma política adicional de permissões administrativas seja aplicada. O controle de acesso ao utilitário e à conta de serviço deve ser realizado pela organização.
-
-## Integração com o SAP Business One
-
-A comunicação utiliza o **SAP Business One Service Layer** via HTTPS.
-
-| Operação | Método | Recurso |
-| --- | --- | --- |
-| Validar credenciais | `POST` | `/Login` |
-| Encerrar sessão | `POST` | `/Logout` |
-| Consultar usuários | `GET` | `/Users` |
-| Bloquear/desbloquear | `PATCH` | `/Users(InternalKey)` |
-| Alterar bloqueio e/ou senha | `PATCH` | `/Users(InternalKey)` |
-
-Na consulta são utilizados os campos `InternalKey`, `UserCode`, `UserName`, `Superuser`, `eMail` e `Locked`.
-
-As alterações são identificadas pela **chave interna (`InternalKey`)**, não pelo código textual do usuário. Os `PATCH` enviam apenas os campos necessários: `Locked` e/ou `UserPassword`.
-
-Os valores de bloqueio seguem o padrão do Service Layer: `tYES` para bloqueado e `tNO` para desbloqueado. Superusuários também podem ser selecionados, portanto a operação exige atenção redobrada.
-
-## Relatórios e histórico
-
-A exportação e os registros automáticos contêm oito colunas:
-
-| Coluna | Descrição |
+| Tecnologia | Versão / finalidade |
 | --- | --- |
-| Bloqueado | Estado atual do bloqueio, exibido como Sim/Não |
-| Super Usuário | Indicação de privilégio de superusuário |
-| Usuário | Código do usuário SAP |
-| Nome do Usuário | Nome cadastrado |
-| Email | E-mail cadastrado |
-| Chave Interna | Identificador interno do SAP |
-| Resultado | Status da última alteração no aplicativo |
-| Data da consulta | Data/hora da consulta |
+| JavaScript | CommonJS no Main/Preload e JavaScript puro no Renderer |
+| Node.js | Runtime e ferramentas de desenvolvimento |
+| Electron | ^45.5.0 — aplicação desktop e comunicação IPC |
+| HTML5 / CSS3 | Interface gráfica sem framework adicional |
+| SAP Business One Service Layer | HTTPS / REST / OData |
+| ExcelJS | ^4.4.0 — geração de relatórios XLSX |
+| dotenv | ^17.2.3 — carregamento de configuração |
+| node:crypto | AES-256-GCM e verificação de integridade |
+| electron-builder | ^26.0.12 — empacotamento Windows |
+| Playwright | ^1.56.1 — testes automatizados de interface |
+| Node.js Test Runner | Testes de regras de domínio e integração simulada |
 
-O histórico é salvo em uma pasta `historico` dentro do diretório de dados do aplicativo (`app.getPath('userData')`). Os arquivos usam o padrão `DD.MM.AA_HH.MM.SS.xlsx`, com sufixos incrementais para evitar sobrescrita. O botão **Histórico** abre essa pasta no Explorador de Arquivos.
+As faixas de versão correspondem ao [package.json](package.json); as versões resolvidas estão registradas no [package-lock.json](package-lock.json).
 
-> Os arquivos exportados podem conter dados pessoais. Defina procedimentos internos de acesso, retenção e descarte adequados à LGPD. Atualmente não há exclusão automática dos históricos.
+## Arquitetura
 
-## Tecnologias
+```mermaid
+flowchart TD
+    A["Tela de login"] --> B["Validação pessoal no SAP"]
+    B --> C["Encerramento da sessão pessoal"]
+    C --> D["Painel de gerenciamento"]
+    D <-->|IPC| E["Preload / Electron Main"]
+    F["Configuração privada"] --> G["Sessão da conta de serviço"]
+    E --> G
+    E --> H["Regras de domínio e edição de perfil"]
+    H --> G
+    G <-->|HTTPS / OData| I["SAP Business One Service Layer"]
+    E --> J["ExcelJS"]
+    J --> K["Histórico local"]
+    J --> L["Exportação XLSX"]
+```
 
-| Tecnologia | Finalidade |
-| --- | --- |
-| Electron | Aplicação desktop Windows |
-| JavaScript / Node.js | Lógica e integração com o SAP |
-| HTML e CSS | Interface gráfica |
-| SAP Business One Service Layer | Consulta e atualização de usuários |
-| ExcelJS | Geração de planilhas `.xlsx` |
-| dotenv | Configuração do ambiente de desenvolvimento |
-| electron-builder | Empacotamento e distribuição Windows |
-| Node.js Test Runner | Testes automatizados |
-| Playwright | Apoio à verificação da interface |
+O processo principal centraliza o acesso à configuração, às sessões HTTP, às regras de negócio e ao sistema de arquivos. O Renderer utiliza apenas os métodos expostos pelo Preload, sem acesso direto ao Node.js ou ao Service Layer.
 
-A interface utiliza a identidade visual Lopes, incluindo Lopes Sans e a cor principal `#EB194B`.
-
-## Estrutura do projeto
+### Estrutura do projeto
 
 ```text
 SAP-Electron-GerenciamentoUsuarios/
-├── assets/                   # Ícones, logo e fontes
+├── assets/
+│   ├── Icon-Lopes.png
+│   ├── logo-lopes.png
+│   └── fonts/                      # Lopes Sans
 ├── electron/
-│   ├── main.cjs              # Janela Electron, estado e operações IPC
-│   ├── preload.cjs           # Ponte controlada com a interface
-│   ├── config.cjs            # Carregamento de configurações
-│   ├── service-layer.cjs     # Cliente HTTP do SAP Service Layer
-│   ├── domain.cjs            # Validação, seleção e execução em lote
-│   ├── profile.cjs           # Validação da edição individual
-│   ├── spreadsheet.cjs       # Relatórios e histórico Excel
-│   └── redact.cjs            # Sanitização de informações sensíveis
+│   ├── main.cjs                    # Janela, estado, IPC e operações
+│   ├── preload.cjs                 # Ponte controlada com o Renderer
+│   ├── config.cjs                  # Configuração privada
+│   ├── service-layer.cjs           # Sessões, consulta e PATCH no SAP
+│   ├── domain.cjs                  # Normalização, seleção e fila em lote
+│   ├── profile.cjs                 # Validação das alterações individuais
+│   ├── spreadsheet.cjs             # Exportação e snapshots Excel
+│   └── redact.cjs                  # Mascaramento de informações sensíveis
 ├── scripts/
-│   ├── build-release.cjs     # Processo seguro de distribuição
-│   ├── security/             # Criptografia e verificações do build
-│   └── verify-ui.cjs         # Verificação da interface
+│   ├── security/
+│   │   ├── envelope.cjs            # Envelope criptográfico
+│   │   ├── runtime-generator.cjs   # Runtime de configuração protegida
+│   │   ├── verify.cjs              # Verificação de artefatos
+│   │   └── windows-builder.cjs     # Compatibilidade do build Windows
+│   ├── build-release.cjs
+│   ├── prepare-release.cjs
+│   ├── require-secure-build.cjs
+│   ├── start.cjs
+│   ├── ui-fixture.cjs
+│   ├── verify-ui.cjs
+│   └── verify-packaged.cjs
 ├── src/
-│   ├── index.html            # Estrutura visual
-│   ├── styles.css            # Estilos
-│   ├── app.js                # Interface e interações
-│   └── user-dialog.js        # Janela de detalhes do usuário
-├── tests/                    # Testes de usuários e perfil
-├── .env.example              # Exemplo de configuração
-├── CHANGELOG.md              # Histórico de versões
-└── package.json
+│   ├── index.html                  # Login, dashboard e painel de detalhes
+│   ├── styles.css                  # Identidade visual Lopes
+│   ├── app.js                      # Estado e interações da interface
+│   └── user-dialog.js              # Edição individual
+├── tests/
+│   ├── users.test.cjs
+│   └── profile.test.cjs
+├── .env.example
+├── .gitignore
+├── CHANGELOG.md
+├── package.json
+├── package-lock.json
+└── README.md
 ```
 
-### Fluxo de arquitetura
+A interface segue a identidade visual Lopes, com logotipo, fontes Lopes Sans locais e vermelho principal `#EB194B`.
 
-```text
-Interface (Renderer)
-       │
-       ▼
-Preload / IPC restrito
-       │
-       ▼
-Electron Main
-       ├── Regras de domínio e perfil
-       ├── Cliente HTTPS / Service Layer
-       │       └── SAP Business One
-       └── ExcelJS
-               └── Exportação e histórico local
-```
+## Instalação e configuração
 
-## Instalação e desenvolvimento
+### Pré-requisitos
 
-**Pré-requisitos:** Windows para uso do aplicativo e ambiente Node.js/npm compatível com as dependências do projeto; acesso autorizado ao SAP Business One Service Layer por HTTPS.
+- Windows x64 para a distribuição desktop.
+- Node.js e npm compatíveis com as dependências do projeto; Git para clonagem.
+- SAP Business One com Service Layer disponível via HTTPS e certificado válido.
+- Base de homologação e conta de serviço com permissões adequadas às operações previstas.
 
-Clone o repositório e instale as dependências:
-
-```bash
+```powershell
 git clone https://github.com/yolmat/SAP-Electron-GerenciamentoUsuarios.git
 cd SAP-Electron-GerenciamentoUsuarios
-npm install
+npm ci
+Copy-Item .env.example .env
 ```
 
-Crie um arquivo `.env` na raiz com base em `.env.example`:
+Preencha o arquivo local com a configuração autorizada. Exemplo fictício:
 
 ```dotenv
-SAP_BASE_URL=https://servidor:50000/b1s/v1/
-SAP_COMPANY_DB=BASE_TESTES
-SAP_USERNAME=conta_servico
-SAP_PASSWORD=sua_senha_da_conta_de_servico
+SAP_BASE_URL=https://sap.exemplo.com:50000/b1s/v1/
+SAP_COMPANY_DB=BASE_HOMOLOGACAO
+SAP_USERNAME=usuario_integracao
+SAP_PASSWORD=
 SAP_TIMEOUT_MS=60000
 ```
 
-A configuração `SAP_USERNAME` / `SAP_PASSWORD` corresponde à conta de serviço operacional; o operador informa suas próprias credenciais na tela de login.
+| Variável | Finalidade |
+| --- | --- |
+| `SAP_BASE_URL` | URL HTTPS do Service Layer; mantenha a barra final |
+| `SAP_COMPANY_DB` | Base SAP utilizada no login e nas operações |
+| `SAP_USERNAME` | Conta de serviço que executa consultas e alterações |
+| `SAP_PASSWORD` | Senha da conta de serviço; obrigatória |
+| `SAP_TIMEOUT_MS` | Tempo limite em milissegundos; padrão 60000, mínimo 1000 |
 
-Execute o programa:
+Em desenvolvimento, o Main lê o `.env` na raiz ou, se ausente, no diretório `userData`. Variáveis de ambiente herdadas têm precedência no snapshot privado da configuração. Em produção, o pacote exige o arquivo `.env.enc` e o runtime correspondente.
 
-```bash
+As credenciais configuradas não substituem o login pessoal informado na interface.
+
+```powershell
 npm start
 ```
 
-**Não versione o `.env` real**, senhas, certificados privados, arquivos de histórico ou pacotes com configurações de produção.
+Não versione credenciais, arquivos de configuração de produção nem relatórios contendo dados reais.
 
-## Comandos disponíveis
+## Guia de utilização
 
-| Comando | Finalidade |
+### 1. Acessar e consultar usuários
+
+1. Confira a base SAP apresentada na tela de login.
+2. Informe suas credenciais pessoais.
+3. Aguarde a validação e a listagem dos usuários.
+4. Consulte os indicadores e pesquise por código, nome ou chave interna.
+5. Utilize **Atualizar usuários** para consultar dados recentes ou **Verificar conexão** para testar o acesso operacional.
+
+Os indicadores mostram o estado de bloqueio de todos os registros consultados. Desbloqueado não significa necessariamente que o usuário esteja conectado, licenciado ou autorizado a executar outras operações do SAP.
+
+### 2. Bloquear e desbloquear em lote
+
+1. Selecione os usuários desejados na tabela.
+2. Confira a quantidade total selecionada, inclusive os registros fora do filtro atual.
+3. Clique em **Bloquear** ou **Desbloquear**.
+4. Revise a confirmação de quantidade e base.
+5. Aguarde o processamento e confira o resultado de cada usuário.
+
+O botão de seleção geral atua somente sobre os registros visíveis na pesquisa; seleções anteriores permanecem. A fila descarta registros que já estão no estado pretendido e executa até dez alterações simultâneas.
+
+Antes de enviar o lote, o sistema consulta novamente os usuários, grava um snapshot e verifica se os estados de bloqueio esperados continuam iguais. Em caso de divergência, solicita atualização da lista. Cada alteração é independente: uma falha não cancela automaticamente as demais nem desfaz alterações concluídas.
+
+### 3. Editar um usuário individualmente
+
+Clique no código ou nome do usuário para abrir o painel **Detalhes do usuário**.
+
+| Campo | Comportamento |
 | --- | --- |
-| `npm start` | Inicia o aplicativo |
-| `npm test` | Executa os testes automatizados |
-| `npm run test:ui` | Executa verificações da interface |
-| `npm run test:security` | Executa os testes de segurança/regressão disponíveis |
-| `npm run build` | Gera distribuição ZIP |
-| `npm run build:portable` | Gera versão portátil |
-| `npm run build:installer` | Gera instalador Windows (NSIS) |
-| `npm run build:all` | Gera ZIP, portátil e instalador |
+| Código, nome e e-mail | Somente leitura |
+| Chave interna | Somente leitura |
+| Superusuário | Somente leitura |
+| Bloqueado | Editável: Sim ou Não |
+| Troca de senha | Nova senha opcional |
 
-Os artefatos de distribuição são organizados pelo fluxo de build seguro em `dist/secure/`.
+- Deixe a senha em branco para manter a senha atual.
+- É possível alterar apenas o bloqueio, apenas a senha ou ambos.
+- O aplicativo solicita confirmação, envia somente os campos alterados e atualiza a lista.
+- A verificação de concorrência do bloqueio ocorre quando esse campo é alterado; não existe controle de versão da senha.
+- O painel fecha após atualização e refresh bem-sucedidos. Em caso de falha ou cancelamento, apresenta o retorno.
+
+A redefinição não exige informar a senha anterior do usuário-alvo: utiliza as permissões administrativas da conta de serviço. As políticas de senha e as autorizações efetivas são aplicadas pelo SAP.
+
+## Integração com o SAP Business One
+
+A comunicação utiliza o Service Layer em uma base configurada. O cliente HTTP mantém os cookies da sessão e encerra cada sessão operacional ao final da respectiva operação.
+
+| Método | Recurso | Finalidade |
+| --- | --- | --- |
+| POST | `/Login` | Validar login pessoal ou iniciar sessão operacional |
+| POST | `/Logout` | Encerrar sessão SAP |
+| GET | `/Users` | Consultar usuários e acompanhar paginação |
+| PATCH | `/Users(InternalKey)` | Alterar bloqueio e/ou senha |
+
+### Mapeamento dos campos
+
+| Campo SAP | Informação |
+| --- | --- |
+| `InternalKey` | Chave interna numérica usada para identificar alterações |
+| `UserCode` | Código de usuário |
+| `UserName` | Nome do usuário |
+| `Superuser` | Indicador de superusuário |
+| `eMail` | E-mail cadastrado |
+| `Locked` | Indicador de bloqueio |
+| `UserPassword` | Nova senha, enviada apenas quando solicitada |
+
+A consulta utiliza `$select=InternalKey,UserCode,UserName,Superuser,eMail,Locked` e `$orderby=InternalKey`. O cliente acompanha `odata.nextLink` e `@odata.nextLink`, validando origem e evitando repetição de páginas.
+
+Os indicadores `Locked` e `Superuser` seguem a representação do SAP: `tYES` (Sim) e `tNO` (Não). Os campos editáveis são restritos a `Locked` e `UserPassword`; não existe alteração de código, nome, e-mail, permissões ou concessão de superusuário.
+
+### Sessões e autorização
+
+```mermaid
+sequenceDiagram
+    participant O as Operador
+    participant A as Electron Main
+    participant S as Service Layer
+    O->>A: Login pessoal
+    A->>S: POST Login (operador)
+    S-->>A: Sessão válida
+    A->>S: POST Logout
+    A->>S: POST Login (conta de serviço)
+    A->>S: GET Users
+    S-->>A: Lista de usuários
+    A->>S: POST Logout
+    A-->>O: Dashboard e histórico
+```
+
+O login pessoal valida a identidade no SAP, mas o aplicativo não verifica uma função administrativa específica nem vincula as permissões de cada escrita às credenciais desse operador. As operações utilizam a conta de serviço. Portanto, a distribuição do aplicativo e a concessão de acesso precisam ser controladas pela organização.
+
+## Relatórios e histórico
+
+A exportação gera um arquivo XLSX com todos os usuários da última consulta, independentemente do filtro visual, em uma aba denominada **Usuários**.
+
+| Coluna | Cabeçalho | Conteúdo |
+| --- | --- | --- |
+| A | Bloqueado | Sim / Não |
+| B | Super Usuário | Sim / Não |
+| C | Usuário | Código SAP |
+| D | Nome do Usuário | Nome cadastrado |
+| E | Email | E-mail do usuário |
+| F | Chave Interna | Identificador numérico |
+| G | Resultado | Último resultado registrado na sessão |
+| H | Data da consulta | Data e hora da consulta |
+
+O relatório possui cabeçalho formatado com a identidade Lopes, primeira linha congelada e autofiltro.
+
+### Histórico automático
+
+Os snapshots são salvos na pasta `historico`, dentro do diretório de dados definido por `app.getPath('userData')`. Eles são gerados na atualização da lista e na reconsulta anterior às operações de escrita.
+
+```text
+historico/
+├── 28.12.26_09.30.00.xlsx
+├── 28.12.26_09.30.00_1.xlsx
+└── 28.12.26_09.35.10.xlsx
+```
+
+Os nomes seguem `DD.MM.AA_HH.MM.SS.xlsx`; sufixos incrementais evitam sobrescrita. O botão **Histórico de consultas** abre o diretório no Explorador de Arquivos.
+
+A planilha é um registro local de consultas e resultados, não uma trilha de auditoria centralizada e imutável. Não há retenção ou exclusão automática dos arquivos. Restrinja o acesso aos relatórios e defina procedimentos de retenção e descarte conforme a política de proteção de dados da organização.
+
+## Build e distribuição
+
+| Comando | Finalidade | Diretório |
+| --- | --- | --- |
+| `npm start` | Executar em desenvolvimento | — |
+| `npm test` | Executar testes automatizados | — |
+| `npm run test:ui` | Verificar a interface com SAP simulado | `artifacts/` |
+| `npm run test:security` | Executar a mesma suíte de `npm test` | — |
+| `npm run build` | Gerar pacote ZIP | `dist/secure/zip/` |
+| `npm run build:portable` | Gerar executável portátil | `dist/secure/portable/` |
+| `npm run build:installer` | Gerar instalador NSIS | `dist/secure/nsis/` |
+| `npm run build:all` | Gerar todos os formatos | `dist/secure/all/` |
+
+### Empacotamento protegido
+
+O build utiliza `scripts/build-release.cjs` e exige uma configuração local válida. Os artefatos são gerados para Windows x64.
+
+```mermaid
+flowchart LR
+    A[".env local"] --> B["AES-256-GCM"]
+    B --> C[".env.enc + runtime"]
+    C --> D["Pacote Electron / ASAR"]
+    D --> E["Verificação de conteúdo"]
+    E --> F["ZIP / Portable / NSIS"]
+    F --> G["SECURITY-VALIDATION.json"]
+```
+
+O fluxo gera uma chave de 256 bits por build, valida a criptografia e a integridade da configuração, verifica o conteúdo empacotado e os artefatos finais quanto a dados em texto claro e remove a área temporária de construção. Se uma etapa falhar, o fluxo remove a saída não validada.
+
+O arquivo `SECURITY-VALIDATION.json` registra as verificações realizadas pelo build e os hashes dos componentes. Ele não equivale a uma certificação externa de segurança.
+
+**Importante:** a criptografia embarcada reduz a exposição direta do arquivo de configuração, mas não torna a chave ou as credenciais irrecuperáveis por engenharia reversa. Controle a distribuição, aplique o menor privilégio possível, monitore e rotacione a credencial operacional. Nunca publique pacotes contendo configuração de produção.
 
 ## Segurança e cuidados operacionais
 
-O projeto inclui medidas para reduzir a exposição de credenciais e operações indevidas:
+- `contextIsolation` e `sandbox` habilitados; `nodeIntegration` desabilitado na janela principal.
+- Política de segurança de conteúdo (CSP) e bloqueio de navegação e abertura de novas janelas.
+- Validação de origem dos comandos IPC, autenticação e controle de operações simultâneas no Main.
+- Comunicação HTTPS com validação TLS padrão do Node.js.
+- Sessões pessoal e operacional independentes.
+- Confirmação e reconsulta antes de alterações administrativas.
+- Mascaramento de informações sensíveis nos retornos e descarte dos campos de senha após uso.
+- Nenhum reenvio automático de escrita após timeout: confira o estado efetivo no SAP antes de tentar novamente.
 
-- **Separação entre Renderer e Main:** as credenciais SAP e as sessões HTTP são tratadas no processo principal do Electron.
-- **Isolamento da interface:** `contextIsolation` e `sandbox` habilitados; `nodeIntegration` desabilitado.
-- **Comunicação HTTPS:** conexão TLS verificada com o Service Layer.
-- **Sessões independentes:** o login pessoal é encerrado antes do uso operacional da conta de serviço.
-- **Confirmação e verificação de concorrência:** o sistema verifica alterações antes de executar operações de escrita.
-- **Sem reenvio automático de alterações:** após timeout ou falha de rede, é necessário confirmar o resultado no SAP antes de repetir.
-- **Senhas fora de relatórios:** novas senhas não devem aparecer no histórico, nas exportações ou nos estados públicos da interface.
-- **Empacotamento protegido:** o fluxo de build usa **AES-256-GCM** para proteger o arquivo de configuração distribuído e verifica a ausência de configurações em texto claro nos artefatos.
+### Limites e recomendações
 
-**Limite importante:** criptografia embarcada em um aplicativo distribuído não impede completamente a recuperação da chave e das credenciais por engenharia reversa. A conta de serviço deve operar com os menores privilégios possíveis, e sua credencial deve ter rotação e monitoramento apropriados.
+- **Superusuários:** não são excluídos automaticamente da seleção. Proteja contas críticas e evite bloquear a conta operacional ou contas de emergência.
+- **Concorrência:** a reconsulta reduz o risco de alterações sobre informações antigas, mas não equivale a bloqueio transacional nem garante exclusividade entre a conferência e o PATCH.
+- **Falhas parciais:** não existe rollback automático de lotes; valide os resultados por registro.
+- **Controle de acesso:** o login pessoal não substitui uma política administrativa própria. Restrinja o utilitário a operadores autorizados.
+- **Produção:** homologue primeiro em uma base controlada, inclusive requisitos de senha, permissões, conectividade e compatibilidade do Service Layer.
 
 ## Testes e validação
 
-O repositório inclui testes de regras de usuários e de edição de perfis, além de scripts para verificação da interface e dos pacotes gerados. O registro de alterações informa que a homologação com SAP real e a validação em outro computador ainda são etapas necessárias; a existência de testes automatizados não substitui essas verificações.
+```powershell
+npm test
+npm run test:ui
+```
 
-## Versões
+| Suíte | Cobertura |
+| --- | --- |
+| `tests/users.test.cjs` | Seleção, validação de registros, concorrência, falhas isoladas, login, paginação e geração de Excel |
+| `tests/profile.test.cjs` | Validação da edição individual, senha opcional, campos permitidos e PATCH por chave interna |
+| `scripts/verify-ui.cjs` | Fluxos de login, bloqueio, desbloqueio, perfil, senha, pesquisa, exportação e saída com SAP simulado |
 
-### 1.1.0 — 28/12/2026
+A suíte de unidade/integração contém sete casos de teste. Os scripts de segurança do build verificam os pacotes gerados separadamente.
 
-- Inclusão do painel de detalhes individuais.
-- Edição de bloqueio e nova senha opcional por usuário.
-- Verificação de concorrência e atualização de listagem/histórico após alterações.
-- Remoção da ação de inversão de seleção.
-- Aprimoramentos de testes e tratamento de informações sensíveis.
+O [CHANGELOG.md](CHANGELOG.md) registra validações em ambiente simulado e indica que a homologação com SAP real e a execução em outro computador ainda devem ser realizadas. Testes simulados não substituem validação operacional.
 
-### 1.0.0 — 28/12/2026
+## Histórico de versões
 
-- Autenticação com usuário SAP e operação por conta de serviço.
-- Consulta completa, filtros e bloqueio/desbloqueio em lote.
-- Exportação Excel e histórico automático.
-- Interface Lopes e distribuição protegida para Windows.
+| Versão | Data | Principais mudanças |
+| --- | --- | --- |
+| **1.1.0** | 28/12/2026 | Detalhes individuais, alteração de bloqueio e/ou senha, verificação de concorrência, remoção da inversão de seleção e ampliação dos testes |
+| **1.0.0** | 28/12/2026 | Login pessoal, consulta de usuários, bloqueio/desbloqueio em lote, relatórios Excel e distribuição protegida |
 
-Consulte o [CHANGELOG.md](CHANGELOG.md) para o histórico registrado no repositório.
+Consulte o [CHANGELOG.md](CHANGELOG.md) para o registro completo.
 
-## Repositório
+## Projetos relacionados
 
-Desenvolvido para apoiar rotinas administrativas no SAP Business One.
+Outros utilitários da suíte SAP Electron:
 
-**Autor:** [yolmat](https://github.com/yolmat)  
-**Código-fonte:** [SAP-Electron-GerenciamentoUsuarios](https://github.com/yolmat/SAP-Electron-GerenciamentoUsuarios)
+- [Conciliação](https://github.com/yolmat/SAP-Electron-Conciliacao)
+- [Cancelamento de Contas a Receber](https://github.com/yolmat/SAP-Electron-CancelamentoDeCr)
+- [Cancelamento de Notas Fiscais](https://github.com/yolmat/SAP-Electron-CancelamentoNFs)
+- [Criação de Pedidos](https://github.com/yolmat/SAP-Electron-CriacaoDePedidos)
+- [Pedidos de Compra e Notas de Entrada](https://github.com/yolmat/SAP-Electron-Cria-oDePedidoDeCompra-NFs)
 
-> Este projeto é um utilitário de integração com o SAP Business One e não representa um produto oficial da SAP.
+---
+
+<div align="center">
+  <strong>Lopes · Tecnologia da Informação</strong>
+  <p>Desenvolvido por <a href="https://github.com/yolmat">yolmat</a> para apoiar rotinas administrativas no SAP Business One.</p>
+  <sub>Utilitário independente, não constituindo produto oficial da SAP.</sub>
+</div>
