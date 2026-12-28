@@ -1,5 +1,15 @@
 # Registro de alterações
 
+## 1.1.0 — 28/12/2026
+
+- Removida a inversão de seleção na interface e nas ações aceitas pelo Main.
+- Fechamento automático do pop-up após atualização bem-sucedida; falhas e cancelamentos mantêm a mensagem visível.
+- Pop-up acessível ao clicar no código/nome, com campos de consulta somente leitura, bloqueio Sim/Não e nova senha opcional.
+- PATCH Users por InternalKey com apenas os campos alterados, confirmação, conferência de concorrência e atualização da lista/histórico.
+- Senha descartada após envio/fechamento e omitida de estados, exportações, logs e histórico.
+- Testes de perfil e regressão Electron ampliados. Mantidos appId e produto para atualização pelo Setup.
+
+
 ## 1.0.0 — 28/12/2026
 
 - Login pessoal com sessão independente e encerramento antes do acesso operacional.
