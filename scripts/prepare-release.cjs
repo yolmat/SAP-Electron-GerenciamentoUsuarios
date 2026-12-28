@@ -1,0 +1,1 @@
+const fs=require('node:fs/promises'),path=require('node:path');exports.prepareRelease=async destination=>{await fs.mkdir(destination,{recursive:true});await fs.copyFile(path.resolve(__dirname,'../README.md'),path.join(destination,'LEIA-ME.md'));};
