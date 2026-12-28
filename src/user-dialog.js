@@ -26,6 +26,7 @@ function createUserDialog(api, getState, onSaved) {
  dialog.addEventListener('close', () => {
   const key = user?.InternalKey; generation++; user = null;
   el('user-password').value = ''; el('user-message').textContent = '';
+  render();
   document.querySelector('[data-user-key="'+key+'"]')?.focus();
  });
  el('user-locked').onchange = render; el('user-password').oninput = render;
@@ -39,6 +40,7 @@ function createUserDialog(api, getState, onSaved) {
    const result = await api.updateUser(input);
    await onSaved();
    if (generation !== token || !dialog.open) return;
+   if (result?.ok && result.applied) { close(); return; }
    if (result?.applied) {
     user.Locked = input.locked; el('user-locked').value = input.locked;
     el('user-message').textContent = result.error || 'Usuário atualizado com sucesso.';
