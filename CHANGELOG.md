@@ -1,0 +1,12 @@
+# Registro de alterações
+
+## 1.0.0 — 28/12/2026
+
+- Login pessoal com sessão independente e encerramento antes do acesso operacional.
+- Listagem completa, filtros locais e ações por InternalKey, até dez requisições simultâneas e confirmação.
+- Histórico Excel sem sobrescrita, exportação de oito colunas e retorno por usuário.
+- Interface Lopes, empacotamento protegido reaproveitado e testes de regras, rotas e Excel com dados fictícios.
+- Dependências de base: Electron, Electron Builder, ExcelJS e dotenv; ferramentas de UI para validação.
+- Homologação com SAP real e teste em outro computador ainda necessários.
+
+- Validação: cinco testes automatizados aprovados e fluxo Electron com SAP simulado aprovado (autenticação, seleção, inversão, pesquisa e exportação). Correção de mensagem residual e bloqueio de duplo envio durante a animação de login.
