@@ -1,0 +1,8 @@
+
+const ExcelJS=require('exceljs'),fs=require('node:fs/promises'),path=require('node:path');
+const headers=['Bloqueado','Super Usuário','Usuário','Nome do Usuário','Email','Chave Interna','Resultado','Data da consulta'];
+async function workbook(users,statuses,date){const wb=new ExcelJS.Workbook();wb.creator='Lopes';const ws=wb.addWorksheet('Usuários');ws.addRow(headers);for(const u of users)ws.addRow([u.Locked==='tYES'?'Sim':'Não',u.Superuser==='tYES'?'Sim':'Não',u.UserCode,u.UserName,u.eMail,u.InternalKey,statuses[u.InternalKey]||'Sem alteração',date]);ws.columns.forEach((c,i)=>{c.width=[15,18,24,36,40,18,50,28][i];c.font={name:'Lopes Sans',size:11};});ws.getRow(1).eachCell(c=>{c.font={name:'Lopes Sans',bold:true,color:{argb:'FFFFFFFF'}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFEB194B'}};});ws.views=[{state:'frozen',ySplit:1}];ws.autoFilter='A1:H1';return wb;}
+async function exportUsers(file,users,statuses,date){await(await workbook(users,statuses,date)).xlsx.writeFile(file);}
+function stamp(d){const pad=v=>String(v).padStart(2,'0');return[pad(d.getDate()),pad(d.getMonth()+1),pad(d.getFullYear()%100)].join('.')+'_'+[pad(d.getHours()),pad(d.getMinutes()),pad(d.getSeconds())].join('.');}
+async function saveSnapshot(folder,users,statuses,date=new Date()){await fs.mkdir(folder,{recursive:true});const bytes=await(await workbook(users,statuses,date.toLocaleString('pt-BR'))).xlsx.writeBuffer();const base=stamp(date);for(let n=0;;n++){const file=path.join(folder,base+(n?'_'+n:'')+'.xlsx');try{await fs.writeFile(file,bytes,{flag:'wx'});return file;}catch(e){if(e.code!=='EEXIST')throw e;}}}
+module.exports={exportUsers,saveSnapshot,stamp};
